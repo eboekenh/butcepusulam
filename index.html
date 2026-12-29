@@ -16,12 +16,342 @@
 @media(max-width:650px){.shell{padding:15px 14px 38px}.topbar{margin-bottom:26px;gap:13px}.brand-name{font-size:18px}.mark{width:40px;height:40px;border-radius:12px}.nav{overflow:auto;justify-content:initial;border-radius:13px}.nav button{flex:1;padding:10px 9px;font-size:12px}.lead{align-items:flex-start;flex-direction:column;gap:15px}h1{font-size:30px}.month-controller{align-self:flex-start}.grid4{gap:10px}.stat{padding:16px 13px;min-height:130px}.stat .value{font-size:24px}.stat .label{font-size:12px}.stat .meta{font-size:11px}.panel{padding:19px 16px}.twocol{gap:13px}.legend{gap:10px}.fields{gap:10px}.compare{gap:8px}.option{padding:12px 9px}.option .amount{font-size:19px}.buttonbar .btn{flex:1}.item-main{gap:7px}.item-icon{width:34px;height:34px;font-size:16px}.item-trail{gap:6px}.item-price{font-size:13px}.subtle-button{width:25px;min-width:25px}.list-row{gap:5px}.welcome{flex-direction:column;align-items:flex-start}.barrow{grid-template-columns:92px 1fr 60px}.foot{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
+    <style>
+        .lang-switch { display: inline-flex; flex-shrink: 0; border: 1px solid #0f766e; border-radius: 8px; overflow: hidden; background: #fff; }
+        .lang-switch button { padding: 6px 12px; font-size: 12px; font-weight: 700; border: 0; background: none; color: #115e59; cursor: pointer; }
+        .lang-switch button[aria-pressed="true"] { background: #0f766e; color: #fff; }
+    </style>
 </head>
 <body>
-<div id="app"></div><div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+<div style="max-width:1260px;margin:0 auto;padding:12px 28px 0;text-align:right"><div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="tr">TR</button><button type="button" data-lang="de">DE</button></div></div><div id="app"></div><div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 <script>
 (function(){
 'use strict';
+// --- Interface language ---
+// The Turkish text on the page is the key. Text without an entry stays
+// as it is, so German examples and the learner's own input never change.
+const LANG_KEY = 'butce_pusulam_lang';
+const BASE_LANG = 'tr';
+const TRANSLATIONS = {
+    de: {
+        "Ana menü": "Hauptmenü",
+        "Harcamalarım, kararlarım, kontrol bende.": "Meine Ausgaben, meine Entscheidungen.",
+        "Genel Bakış": "Überblick",
+        "Harcamalar": "Ausgaben",
+        "Düzenli Giderler": "Fixkosten",
+        "Ayarlar": "Einstellungen",
+        "🔒 Veriler cihazında": "🔒 Daten nur auf deinem Gerät",
+        "Ay seç": "Monat wählen",
+        "Önceki ay": "Voriger Monat",
+        "Sonraki ay": "Nächster Monat",
+        "PARANI BİLİNÇLİ YÖNET": "BEWUSST MIT GELD UMGEHEN",
+        "Sabit gider": "Fixkosten",
+        "Abonelik": "Abo",
+        "Aylık": "monatlich",
+        "Haftalık": "wöchentlich",
+        "3 ayda bir": "alle 3 Monate",
+        "Yıllık": "jährlich",
+        "Market": "Lebensmittel",
+        "Yeme & içme": "Essen & Trinken",
+        "Ulaşım": "Verkehr",
+        "Alışveriş": "Einkäufe",
+        "Sağlık": "Gesundheit",
+        "Eğitim": "Bildung",
+        "Eğlence": "Freizeit",
+        "Ev": "Zuhause",
+        "Diğer": "Sonstiges",
+        "🌱 Önce bütçenin temelini oluşturalım": "🌱 Zuerst die Grundlage für dein Budget",
+        "Aylık eline geçen net geliri, sabit giderlerini ve aboneliklerini girince haftalık bütçen otomatik hesaplanacak. İstersen örnek verilerle de deneyebilirsin.": "Trag dein Nettoeinkommen, deine Fixkosten und deine Abos ein, dann wird dein Wochenbudget automatisch berechnet. Du kannst es auch mit Beispieldaten ausprobieren.",
+        "Gelirimi ekle": "Einkommen eintragen",
+        "Örnekle dene": "Mit Beispiel testen",
+        "Param nereye gidiyor?": "Wohin geht mein Geld?",
+        "Aylık durumunu bir bakışta gör. Bir şey almadan önce bütçene etkisini deneyebilirsin.": "Sieh deinen Monat auf einen Blick. Vor einem Kauf kannst du testen, wie er sich auf dein Budget auswirkt.",
+        "Aylık net gelir": "Nettoeinkommen im Monat",
+        "Ayarlar bölümünden değiştir": "In den Einstellungen ändern",
+        "Sabit gider + abonelik": "Fixkosten + Abos",
+        "Aylık ortalama tutar": "Durchschnitt pro Monat",
+        "Bu ay kalan": "Diesen Monat übrig",
+        "Harcamalar sonrası": "Nach den Ausgaben",
+        "Haftalık bütçen": "Dein Wochenbudget",
+        "Otomatik · aylık serbest bütçeden": "Automatisch · aus dem freien Monatsbudget",
+        "Senin belirlediğin limit": "Von dir festgelegt",
+        "Aylık bütçe haritan": "Dein Monatsbudget",
+        "Gelirini hangi kalemlere ayırdığını gör.": "So verteilt sich dein Einkommen.",
+        "Bütçe dağılımı": "Verteilung des Budgets",
+        "Sabit giderler": "Fixkosten",
+        "Abonelikler": "Abos",
+        "Birikime ayırdığın": "Zum Sparen",
+        "Bu ay harcadığın": "Diesen Monat ausgegeben",
+        "Serbest aylık bütçen (harcamalardan önce)": "Freies Monatsbudget (vor Ausgaben)",
+        "Henüz satın alınmamış planlar": "Geplante Einkäufe",
+        "Planlar da alınırsa tahmini kalan": "Rest, wenn du alles Geplante kaufst",
+        "Aylık gelirini eklediğinde bütçe haritan gerçek durumu gösterecek.": "Sobald du dein Einkommen einträgst, siehst du hier deine echte Lage.",
+        "Düzenli giderler ve birikim hedefi, aylık gelirinden yüksek. Önce bu açığı inceleyelim.": "Fixkosten und Sparziel sind höher als dein Einkommen. Schau dir zuerst diese Lücke an.",
+        "Bu ay serbest bütçeni aşmışsın. Yeni harcamalarda dikkatli olmak iyi olur.": "Du hast dein freies Budget für diesen Monat überschritten. Sei mit neuen Ausgaben lieber vorsichtig.",
+        "✨ Kalan tutar, sabit giderler ve birikim hedefi ayrıldıktan sonraki paran.": "✨ Das bleibt dir nach Fixkosten, Sparziel und Ausgaben.",
+        "Bu haftanın harcama hakkı": "Budget für diese Woche",
+        "Limit aşıldı": "Limit überschritten",
+        "Haftalık takip": "Woche im Blick",
+        "Bu hafta harcadığın": "Diese Woche ausgegeben",
+        "Haftalık limit": "Wochenlimit",
+        "Bu hafta kalan": "Diese Woche übrig",
+        "Harcama ekle": "Ausgabe eintragen",
+        "Haftalık limiti değiştir": "Wochenlimit ändern",
+        "Alırsam / almazsam?": "Kaufen oder nicht?",
+        "Bir alışveriş yapmadan önce sonucu gör.": "Sieh dir die Folgen an, bevor du kaufst.",
+        "Karar simülatörü": "Entscheidungshilfe",
+        "Almak istediğin şey": "Was möchtest du kaufen?",
+        "Örn. matematik kitabı": "z. B. Mathebuch",
+        "Fiyatı (€)": "Preis (€)",
+        "♡ Alışveriş planıma ekle": "♡ Einkauf vormerken",
+        "✓ Satın aldım": "✓ Gekauft",
+        "Burada hiçbir ödeme yapılmaz. “Planıma ekle” yalnızca hatırlatır; “Satın aldım” gerçekleşen harcamalara ekler.": "Hier wird nichts bezahlt. „Einkauf vormerken“ ist nur eine Erinnerung, „Gekauft“ zählt als Ausgabe.",
+        "Son hareketler": "Letzte Einträge",
+        "Bu ay kaydettiğin harcamalar ve planların.": "Deine Ausgaben und Pläne in diesem Monat.",
+        "Tümünü gör": "Alle anzeigen",
+        "+ Yeni harcama": "+ Neue Ausgabe",
+        "Önce aylık gelirini ve düzenli giderlerini ekle, böylece karşılaştırma anlamlı olur.": "Trag zuerst Einkommen und Fixkosten ein, damit der Vergleich etwas aussagt.",
+        "Fiyatı yazdığında farkı anında göreceksin.": "Gib einen Preis ein, dann siehst du sofort den Unterschied.",
+        "⚠️ Bu harcama aylık serbest bütçeni aşar.": "⚠️ Damit überschreitest du dein freies Monatsbudget.",
+        "⚠️ Aylık bütçeye sığsa bile bu haftanın limitini aşar.": "⚠️ Es passt ins Monatsbudget, aber nicht ins Limit dieser Woche.",
+        "✓ Bu tutar mevcut aylık ve haftalık limitine sığıyor.": "✓ Der Betrag passt in dein Monats- und Wochenbudget.",
+        "ALMAZSAM · AY SONU": "OHNE KAUF · MONATSENDE",
+        "Bu ay kalan bütçe": "Diesen Monat übrig",
+        "ALIRSAM · AY SONU": "MIT KAUF · MONATSENDE",
+        "Bu ay": "Diesen Monat",
+        "daha az": "weniger",
+        "Alırsam bu haftadan kalan": "Mit Kauf diese Woche übrig",
+        "Diğer planlar da alınırsa": "Wenn du alles Geplante kaufst",
+        "En çok nereye harcıyorum?": "Wofür gebe ich am meisten aus?",
+        "Bu ay gerçekleşen harcamalarının kategori dağılımı.": "Deine Ausgaben in diesem Monat nach Kategorie.",
+        "Henüz kayıt yok": "Noch keine Einträge",
+        "Harcama yaptığında veya bir alışverişi planladığında burada görünecek.": "Hier erscheinen deine Ausgaben und geplanten Einkäufe.",
+        "Plan": "geplant",
+        "Düzenle": "Bearbeiten",
+        "Sil": "Löschen",
+        "Her harcamayı gör.": "Alle Ausgaben im Blick.",
+        "Küçük harcamalar da birikir. Gerçekleşenleri ve düşündüğün alışverişleri ayrı takip et.": "Auch kleine Beträge summieren sich. Echte Ausgaben und geplante Einkäufe siehst du getrennt.",
+        "Bu ay harcanan": "Diesen Monat ausgegeben",
+        "Sadece gerçekleşenler": "Nur echte Ausgaben",
+        "Planlanan alışverişler": "Geplante Einkäufe",
+        "Henüz harcanmadı": "Noch nicht ausgegeben",
+        "Bu ay serbest bütçe": "Freies Monatsbudget",
+        "Düzenli giderler sonrası": "Nach Fixkosten",
+        "Planlar dahil kalan": "Rest inklusive Pläne",
+        "Hepsi alınırsa": "Wenn du alles kaufst",
+        "Harcama listesi": "Liste der Ausgaben",
+        "Tümü": "Alle",
+        "Satın aldıklarım": "Gekauft",
+        "Almayı düşündüklerim": "Geplant",
+        "Harcamayı düzenle": "Ausgabe bearbeiten",
+        "Yeni harcama ekle": "Neue Ausgabe",
+        "Ne zaman, ne için, ne kadar harcadın?": "Wann, wofür und wie viel hast du ausgegeben?",
+        "Açıklama": "Beschreibung",
+        "Örn. market alışverişi": "z. B. Wocheneinkauf",
+        "Tutar (€)": "Betrag (€)",
+        "Tarih": "Datum",
+        "Kategori": "Kategorie",
+        "Durum": "Status",
+        "Satın aldım · harcamaya say": "Gekauft · zählt als Ausgabe",
+        "Planlıyorum · henüz harcamadım": "Geplant · noch nicht ausgegeben",
+        "Not (isteğe bağlı)": "Notiz (optional)",
+        "Neden aldım? Gerçekten gerekli miydi?": "Warum gekauft? War es wirklich nötig?",
+        "Değişiklikleri kaydet": "Änderungen speichern",
+        "+ Harcama ekle": "+ Ausgabe eintragen",
+        "Vazgeç": "Abbrechen",
+        "Düzenli giderlerini tanı.": "Behalte deine Fixkosten im Blick.",
+        "Kira, faturalar, telefon, üyelikler... Haftalık ve yıllık ödemeleri de aylık ortalamaya çeviriyoruz.": "Miete, Rechnungen, Handy, Mitgliedschaften ... Wöchentliche und jährliche Zahlungen werden auf den Monat umgerechnet.",
+        "Aylık ortalama": "Durchschnitt pro Monat",
+        "Toplam düzenli": "Regelmäßig insgesamt",
+        "Aylık ayırman gereken": "Das brauchst du jeden Monat",
+        "Gelirden geriye": "Vom Einkommen übrig",
+        "Birikim öncesi": "Vor dem Sparen",
+        "Düzenli ödemelerin": "Deine regelmäßigen Zahlungen",
+        "Yıllık ve 3 aylık ödemeler bütçede aylık karşılığıyla hesaplanır.": "Jährliche und vierteljährliche Zahlungen zählen mit ihrem Monatsanteil.",
+        "aylık ort.": "Ø pro Monat",
+        "Aktif / pasif": "Aktiv / pausiert",
+        "Liste henüz boş": "Die Liste ist noch leer",
+        "İlk olarak kira, fatura veya aboneliklerini ekle. İhtiyaç duymadığın abonelikler daha kolay fark edilir.": "Trag zuerst Miete, Rechnungen oder Abos ein. So fallen dir Abos auf, die du nicht brauchst.",
+        "💡 Yıllık 120 € abonelik burada aylık 10 € olarak görünür. Ödeme tarihinde bankadan çıkan tutar farklı olabilir; bu bir bütçe ortalamasıdır.": "💡 Ein Abo für 120 € im Jahr steht hier mit 10 € im Monat. Das ist ein Durchschnitt, deine Bank bucht zum Zahlungstermin den vollen Betrag ab.",
+        "Düzenli ödemeyi düzenle": "Regelmäßige Zahlung bearbeiten",
+        "Yeni düzenli ödeme": "Neue regelmäßige Zahlung",
+        "Aylık ve yıllık ödemelerini ekle.": "Trag monatliche und jährliche Zahlungen ein.",
+        "Giderin adı": "Bezeichnung",
+        "Örn. Netflix, kira, internet": "z. B. Netflix, Miete, Internet",
+        "Ödeme tutarı (€)": "Betrag pro Zahlung (€)",
+        "Ödeme sıklığı": "Wie oft?",
+        "Türü": "Art",
+        "Sabit gider (kira, fatura vb.)": "Fixkosten (Miete, Rechnungen usw.)",
+        "Abonelik (uygulama, platform vb.)": "Abo (App, Plattform usw.)",
+        "+ Düzenli gider ekle": "+ Zahlung eintragen",
+        "Bütçenin kurallarını belirle.": "Leg die Regeln für dein Budget fest.",
+        "Net gelirini, birikim hedefini ve haftalık harcama sınırını kendine göre ayarla.": "Stell Nettoeinkommen, Sparziel und Wochenlimit so ein, wie es zu dir passt.",
+        "Aylık planım": "Mein Monatsplan",
+        "Her ay için kullandığın temel bütçe ayarları.": "Die Grundeinstellungen für jeden Monat.",
+        "Aylık eline geçen NET gelir (€)": "NETTOeinkommen pro Monat (€)",
+        "Her ay birikime ayıracağın (€)": "Monatlich sparen (€)",
+        "Gelir: kişisel hesabına ayırdığın aylık kullanılabilir net tutar. Aynı gideri hem bireysel hem ortak bütçede iki kez eklememeye dikkat et.": "Gemeint ist der Nettobetrag, der dir im Monat zur Verfügung steht. Trag eine Ausgabe nicht doppelt ein, wenn du auch ein gemeinsames Budget führst.",
+        "Haftalık harcama limiti": "Wochenlimit",
+        "İstersen uygulama senin için hesaplasın, istersen kendi sınırını koy.": "Lass das Limit berechnen oder leg es selbst fest.",
+        "Otomatik hesapla": "Automatisch berechnen",
+        "Ben belirleyeceğim": "Selbst festlegen",
+        "Haftalık limit (€)": "Wochenlimit (€)",
+        "Otomatik hesap: (Aylık net gelir − düzenli giderler − birikim hedefi) × 12 ÷ 52. Böylece ayı sabit 4 hafta kabul etmeyiz.": "Automatische Rechnung: (Nettoeinkommen − Fixkosten − Sparziel) × 12 ÷ 52. So wird der Monat nicht einfach mit 4 Wochen gerechnet.",
+        "Ayarları kaydet": "Einstellungen speichern",
+        "Verilerim": "Meine Daten",
+        "Kayıtlarını dışa aktarabilir, başka tarayıcıya taşıyabilirsin.": "Du kannst deine Einträge exportieren und in einen anderen Browser mitnehmen.",
+        "⬇ JSON yedeğini indir": "⬇ Sicherung herunterladen (JSON)",
+        "⬆ Yedekten geri yükle": "⬆ Sicherung laden",
+        "Verileri sıfırla": "Daten zurücksetzen",
+        "Tüm gelir, gider ve harcama kayıtlarını bu tarayıcıdan siler.": "Löscht alle Einträge aus diesem Browser.",
+        "Tüm kayıtları sil": "Alle Einträge löschen",
+        "Planın özeti": "Dein Plan im Überblick",
+        "Girdiğin rakamlara göre aylık görünüm.": "So sieht dein Monat mit deinen Zahlen aus.",
+        "Net gelir": "Nettoeinkommen",
+        "Birikim hedefi": "Sparziel",
+        "Serbest aylık bütçe": "Freies Monatsbudget",
+        "Haftalık hedef": "Wochenbudget",
+        "Bu değerler banka bakiyen değildir; planlama amaçlıdır.": "Das ist nicht dein Kontostand, sondern eine Planung.",
+        "💛 Küçük ama işe yarayan kurallar": "💛 Kleine Regeln, die helfen",
+        "Bu uygulama alışverişi yasaklamaz, seçenekleri görünür kılar.": "Diese App verbietet keine Einkäufe, sie zeigt dir deine Möglichkeiten.",
+        "1. Önce kendine pay ayır.": "1. Zuerst an dich denken.",
+        "Birikim hedefini gelirden baştan düş.": "Zieh dein Sparziel gleich am Anfang ab.",
+        "2. Yıllık abonelikleri unutma.": "2. Jahresabos nicht vergessen.",
+        "Yıllık tutarı 12'ye bölüp aylık bütçene kat.": "Teil den Jahresbetrag durch 12 und rechne ihn im Monat ein.",
+        "3. Bir ürünü önce simüle et.": "3. Erst durchrechnen, dann kaufen.",
+        "Özellikle anlık isteklerde bir gece beklemek işe yarayabilir.": "Bei spontanen Wünschen hilft es oft, eine Nacht zu warten.",
+        "4. Her hafta kontrol et.": "4. Einmal pro Woche nachsehen.",
+        "Kalan limiti ve kategorileri gözden geçir.": "Schau dir das restliche Budget und die Kategorien an.",
+        "© Bütçe Pusulam · Kişisel kullanım için tasarlandı.": "© Bütçe Pusulam · Für den persönlichen Gebrauch.",
+        "🔒 Kayıtlar bu tarayıcının yerel depolamasında tutulur. Hesap veya banka bağlantısı yoktur.": "🔒 Deine Einträge bleiben in diesem Browser. Es gibt kein Konto und keine Verbindung zur Bank.",
+        "Depolama dolu olabilir. Verileri dışa aktar.": "Der Speicher ist vielleicht voll. Exportiere deine Daten.",
+        "Önce geçerli bir fiyat gir.": "Gib zuerst einen gültigen Preis ein.",
+        "Yeni alışveriş": "Neuer Einkauf",
+        "Satın alım harcamalarına eklendi.": "Der Kauf steht jetzt bei deinen Ausgaben.",
+        "Alışveriş planına eklendi.": "Der Einkauf ist vorgemerkt.",
+        "Mevcut verilerin yerine ÖRNEK veriler yüklensin mi? Önce dilersen yedek indir.": "Sollen BEISPIELDATEN deine Daten ersetzen? Du kannst vorher eine Sicherung herunterladen.",
+        "Kira ve aidat": "Miete und Nebenkosten",
+        "Telefon": "Handy",
+        "Dijital platform": "Streamingdienst",
+        "Yıllık uygulama üyeliği": "Jahresabo für eine App",
+        "Kitap": "Buch",
+        "Örnek alışveriş planı": "Beispiel für einen geplanten Einkauf",
+        "Örnek rakamlar yüklendi. Bunlar gerçek verilerin değil!": "Beispielzahlen geladen. Das sind nicht deine echten Daten!",
+        "Bu harcama silinsin mi?": "Diese Ausgabe löschen?",
+        "Harcama silindi.": "Ausgabe gelöscht.",
+        "Gider tekrar aktif.": "Die Zahlung ist wieder aktiv.",
+        "Gider duraklatıldı.": "Die Zahlung ist pausiert.",
+        "Bu düzenli gider silinsin mi?": "Diese regelmäßige Zahlung löschen?",
+        "Düzenli gider silindi.": "Zahlung gelöscht.",
+        "Yedek indirildi.": "Sicherung heruntergeladen.",
+        "DİKKAT: Kaydedilmiş tüm gelir, gider ve alışverişler silinsin mi? Bu işlem geri alınamaz.": "ACHTUNG: Alle gespeicherten Einträge löschen? Das lässt sich nicht rückgängig machen.",
+        "Veriler sıfırlandı.": "Alle Daten gelöscht.",
+        "Dosya çok büyük.": "Die Datei ist zu groß.",
+        "Dosya biçimi uygun değil": "Das Dateiformat passt nicht.",
+        "Yedekteki kayıtlar mevcut kayıtlarının yerine yüklensin mi?": "Sollen die Einträge aus der Sicherung deine jetzigen ersetzen?",
+        "Yedek başarıyla içe aktarıldı.": "Sicherung geladen.",
+        "Yedek okunamadı:": "Die Sicherung konnte nicht gelesen werden:",
+        "Açıklama, fiyat ve tarih gerekli.": "Beschreibung, Betrag und Datum fehlen noch.",
+        "Harcama kaydedildi.": "Ausgabe gespeichert.",
+        "Gider adı ve pozitif tutar gerekli.": "Bezeichnung und ein Betrag über 0 fehlen noch.",
+        "Düzenli ödeme kaydedildi.": "Regelmäßige Zahlung gespeichert.",
+        "Gelir ve birikim için geçerli tutarlar yaz.": "Gib gültige Beträge für Einkommen und Sparziel ein.",
+        "Haftalık limit gerekli.": "Das Wochenlimit fehlt noch.",
+        "Bütçe ayarların kaydedildi.": "Deine Einstellungen sind gespeichert.",
+        "Bütçe Pusulam · Kişisel harcama planı": "Bütçe Pusulam · Persönlicher Ausgabenplan",
+    },
+};
+// For text with numbers or names in it. "$1" is copied, "{1}" is translated.
+const PATTERNS = {
+    de: [
+        [/^(\S+) (Market|Yeme & içme|Ulaşım|Alışveriş|Sağlık|Eğitim|Eğlence|Ev|Diğer)$/, "$1 {2}"],
+        [/^(.+) · (Market|Yeme & içme|Ulaşım|Alışveriş|Sağlık|Eğitim|Eğlence|Ev|Diğer)$/, "$1 · {2}"],
+        [/^(Sabit gider|Abonelik) · (.+?) · (.+) \/ ödeme$/, "{1} · {2} · $3 pro Zahlung"],
+        [/^(.+) · Pazartesi–Pazar$/, "$1 · Montag bis Sonntag"],
+        [/^(.+) · (\d+) kayıt$/, "$1 · $2 Einträge"],
+        [/^(\d+) aktif$/, "$1 aktiv"],
+        [/^Otomatik hesap: .+ Haftalık değer, mevcut haftanın gerçek harcamalarıyla karşılaştırılır\.$/, "Automatische Rechnung: (Nettoeinkommen − Fixkosten − Sparziel) × 12 ÷ 52. Verglichen wird mit den echten Ausgaben dieser Woche."],
+        [/^Bu limiti Ayarlar bölümünde sen belirledin\. .+$/, "Dieses Limit hast du in den Einstellungen festgelegt. Verglichen wird mit den echten Ausgaben dieser Woche."],
+    ],
+};
+const sourceText = new WeakMap();
+const shownText = new WeakMap();
+const ATTRIBUTES = ['placeholder', 'title', 'aria-label'];
+const attributes = new WeakMap();
+let uiLang = BASE_LANG;
+
+function translate(text) {
+    const key = text.trim().replace(/\s+/g, ' ');
+    if (uiLang === BASE_LANG || !key) return text;
+    let result = TRANSLATIONS[uiLang][key];
+    if (result === undefined) {
+        const rule = PATTERNS[uiLang].find(([pattern]) => pattern.test(key));
+        if (!rule) return text;
+        const groups = key.match(rule[0]);
+        result = rule[1].replace(/\$(\d)/g, (_, n) => groups[n]).replace(/\{(\d)\}/g, (_, n) => translate(groups[n]));
+    }
+    const lead = /^[.,:)]/.test(result) ? '' : text.match(/^\s*/)[0];
+    return lead + result + text.match(/\s*$/)[0];
+}
+
+function translateText(node) {
+    if (['SCRIPT', 'STYLE', 'TEXTAREA'].includes(node.parentNode?.nodeName)) return;
+    // Text that the app changed itself becomes the new source.
+    if (node.nodeValue !== shownText.get(node)) sourceText.set(node, node.nodeValue);
+    const text = translate(sourceText.get(node));
+    shownText.set(node, text);
+    if (node.nodeValue !== text) node.nodeValue = text;
+}
+
+function translateAttributes(element) {
+    const known = attributes.get(element) || {};
+    attributes.set(element, known);
+    for (const name of ATTRIBUTES) {
+        const current = element.getAttribute(name);
+        if (current === null) continue;
+        if (current !== known[name]?.shown) known[name] = { source: current };
+        known[name].shown = translate(known[name].source);
+        if (current !== known[name].shown) element.setAttribute(name, known[name].shown);
+    }
+}
+
+function translateTree(root) {
+    if (root.nodeType === Node.TEXT_NODE) return translateText(root);
+    if (root.nodeType !== Node.ELEMENT_NODE) return;
+    translateAttributes(root);
+    root.querySelectorAll('[placeholder], [title], [aria-label]').forEach(translateAttributes);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) translateText(walker.currentNode);
+}
+
+const pageTitle = document.title;
+function setLanguage(lang) {
+    uiLang = lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage blocked */ }
+    document.documentElement.lang = lang;
+    document.title = translate(pageTitle);
+    document.querySelectorAll('.lang-switch button').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+    });
+    translateTree(document.body);
+}
+
+function initLanguage() {
+    let saved = null;
+    try { saved = localStorage.getItem(LANG_KEY); } catch (e) { /* storage blocked */ }
+    const known = [BASE_LANG, ...Object.keys(TRANSLATIONS)];
+    const browser = navigator.language.slice(0, 2).toLowerCase();
+    document.querySelectorAll('.lang-switch button').forEach(button => {
+        button.addEventListener('click', () => setLanguage(button.dataset.lang));
+    });
+    setLanguage([saved, browser, 'de'].find(lang => known.includes(lang)));
+    new MutationObserver(changes => changes.forEach(change => {
+        if (change.type === 'characterData') translateText(change.target);
+        else if (change.type === 'attributes') translateAttributes(change.target);
+        else change.addedNodes.forEach(translateTree);
+    })).observe(document.body, { childList: true, characterData: true, subtree: true, attributeFilter: ATTRIBUTES });
+}
+
 const KEY='butce-pusulam-v1';
 const KINDS={fixed:'Sabit gider',subscription:'Abonelik'};
 const FREQUENCY={monthly:'Aylık',weekly:'Haftalık',quarterly:'3 ayda bir',yearly:'Yıllık'};
@@ -40,7 +370,8 @@ const euro=n=>'<span class="amount-text">'+money(n)+'</span>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const frequencyMonthly=(n,f)=>f==='yearly'?n/12:f==='quarterly'?n/3:f==='weekly'?n*52/12:n;
 const pad=n=>String(n).padStart(2,'0');
-function monthLabel(k){const [y,m]=k.split('-').map(Number);return new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric'}).format(new Date(y,m-1,1))}
+const dateLocale=()=>uiLang==='tr'?'tr-TR':'de-DE';
+function monthLabel(k){const [y,m]=k.split('-').map(Number);return new Intl.DateTimeFormat(dateLocale(),{month:'long',year:'numeric'}).format(new Date(y,m-1,1))}
 function shiftMonth(n){const [y,m]=month.split('-').map(Number);const d=new Date(y,m-1+n,1);month=d.getFullYear()+'-'+pad(d.getMonth()+1);render()}
 function weekBounds(){let d=new Date();let dow=(d.getDay()+6)%7;let start=new Date(d.getFullYear(),d.getMonth(),d.getDate()-dow);let end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+6);const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return [fmt(start),fmt(end)]}
 function dataCalc(){const recurring=data.recurrings.filter(x=>x.active).map(x=>({...x,monthly:frequencyMonthly(x.amount,x.frequency)}));const fixed=recurring.filter(x=>x.kind==='fixed').reduce((s,x)=>s+x.monthly,0);const subs=recurring.filter(x=>x.kind==='subscription').reduce((s,x)=>s+x.monthly,0);const income=data.settings.income;const savings=data.settings.savings;const flexible=income-fixed-subs-savings;const txs=data.transactions.filter(x=>x.date.slice(0,7)===month);const spent=txs.filter(x=>x.status==='paid').reduce((s,x)=>s+x.amount,0);const planned=txs.filter(x=>x.status==='planned').reduce((s,x)=>s+x.amount,0);const [ws,we]=weekBounds();const weekPaid=data.transactions.filter(x=>x.status==='paid'&&x.date>=ws&&x.date<=we).reduce((s,x)=>s+x.amount,0);const weekBudget=data.settings.weekMode==='manual'?data.settings.manualWeek:Math.max(0,flexible)*12/52;return {recurring,fixed,subs,income,savings,flexible,spent,planned,left:flexible-spent,forecast:flexible-spent-planned,weekBudget,weekPaid,weekLeft:weekBudget-weekPaid,ws,we}}
@@ -51,24 +382,27 @@ function stat(label,value,meta,primary=false,negative=false){return `<div class=
 function nav(){return `<header class="topbar"><div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M14 5.5c-5.1 0-8.5 4-8.5 8.8 0 4.6 3.5 8.3 8.4 8.3 4.9 0 8.4-3.7 8.4-8.3H14V5.5Z" fill="#F4D28C"/><path d="M17.2 4v7.3H25c-1.1-4.3-3.5-6.7-7.8-7.3Z" fill="#A7E4C7"/><path d="M17.2 15H25c-.7 4.3-3.3 7.1-7.8 8.2V15Z" fill="#A7E4C7"/></svg></div><div><div class="brand-name">Bütçe Pusulam</div><div class="brand-sub">Harcamalarım, kararlarım, kontrol bende.</div></div></div><nav class="nav" aria-label="Ana menü"><button data-view="overview" class="${view==='overview'?'active':''}">Genel Bakış</button><button data-view="transactions" class="${view==='transactions'?'active':''}">Harcamalar</button><button data-view="recurrings" class="${view==='recurrings'?'active':''}">Düzenli Giderler</button><button data-view="settings" class="${view==='settings'?'active':''}">Ayarlar</button></nav><div class="privacy-chip">🔒 Veriler cihazında</div></header>`}
 function monthControl(){return `<div class="month-controller" aria-label="Ay seç"><button data-action="prevMonth" aria-label="Önceki ay">‹</button><span>${esc(monthLabel(month))}</span><button data-action="nextMonth" aria-label="Sonraki ay">›</button></div>`}
 function welcomeHeader(title,subtitle,withMonth=true){return `<div class="lead"><div><div class="eyebrow">PARANI BİLİNÇLİ YÖNET</div><h1>${title}</h1><p>${subtitle}</p></div>${withMonth?monthControl():''}</div>`}
-function overview(c){const leftWarn=c.left<0; const allocation=Math.max(c.income,1);const total=c.fixed+c.subs+c.savings+c.spent;const slices=[['fix',c.fixed],['sub',c.subs],['save',c.savings],['var',c.spent]];let ratio=Math.min(1,c.weekBudget>0?c.weekPaid/c.weekBudget:c.weekPaid>0?1:0);const weeklyDates=()=>{const f=x=>new Date(x+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short'});return f(c.ws)+' – '+f(c.we)};return `${welcomeHeader('Param nereye gidiyor?','Aylık durumunu bir bakışta gör. Bir şey almadan önce bütçene etkisini deneyebilirsin.')}${helpNoIncome(c)}<section class="grid4">${stat('Aylık net gelir',c.income,'Ayarlar bölümünden değiştir')}${stat('Sabit gider + abonelik',c.fixed+c.subs,'Aylık ortalama tutar')}${stat('Bu ay kalan',c.left,'Harcamalar sonrası',true,leftWarn)}${stat('Haftalık bütçen',c.weekBudget,data.settings.weekMode==='auto'?'Otomatik · aylık serbest bütçeden':'Senin belirlediğin limit')}</section><section class="twocol"><article class="panel"><div class="panel-head"><div><h2>Aylık bütçe haritan</h2><p>Gelirini hangi kalemlere ayırdığını gör.</p></div><span class="pill">${esc(monthLabel(month))}</span></div><div class="track" aria-label="Bütçe dağılımı">${slices.map(([k,v])=>`<span class="${k}" style="width:${Math.max(0,Math.min(100,100*v/allocation))}%"></span>`).join('')}</div><div class="legend"><div class="leg"><div class="dot" style="background:#14b8a6"></div><div><div class="legtitle">Sabit giderler</div><strong>${euro(c.fixed)}</strong></div></div><div class="leg"><div class="dot" style="background:#72e6c5"></div><div><div class="legtitle">Abonelikler</div><strong>${euro(c.subs)}</strong></div></div><div class="leg"><div class="dot" style="background:#ffc857"></div><div><div class="legtitle">Birikime ayırdığın</div><strong>${euro(c.savings)}</strong></div></div><div class="leg"><div class="dot" style="background:#4dabf7"></div><div><div class="legtitle">Bu ay harcadığın</div><strong>${euro(c.spent)}</strong></div></div></div><div class="separator"></div><div class="info-row"><span>Serbest aylık bütçen (harcamalardan önce)</span><strong class="${c.flexible<0?'negative':''}">${euro(c.flexible)}</strong></div><div class="info-row"><span>Henüz satın alınmamış planlar</span><strong>${euro(c.planned)}</strong></div><div class="info-row"><span>Planlar da alınırsa tahmini kalan</span><strong class="${c.forecast<0?'negative':''}">${euro(c.forecast)}</strong></div><div style="margin-top:18px" class="callout ${c.flexible<0?'danger':c.left<0?'warn':''}">${c.income===0?'Aylık gelirini eklediğinde bütçe haritan gerçek durumu gösterecek.':c.flexible<0?'Düzenli giderler ve birikim hedefi, aylık gelirinden yüksek. Önce bu açığı inceleyelim.':c.left<0?'Bu ay serbest bütçeni aşmışsın. Yeni harcamalarda dikkatli olmak iyi olur.':'✨ Kalan tutar, sabit giderler ve birikim hedefi ayrıldıktan sonraki paran.'}</div></article><article class="panel"><div class="panel-head"><div><h2>Bu haftanın harcama hakkı</h2><p>${weeklyDates()} · Pazartesi–Pazar</p></div><span class="pill ${c.weekLeft<0?'danger':' '} ">${c.weekLeft<0?'Limit aşıldı':'Haftalık takip'}</span></div><div class="progress-label"><div><div class="muted small">Bu hafta harcadığın</div><strong>${euro(c.weekPaid)}</strong></div><div style="text-align:right"><div class="muted small">Haftalık limit</div><strong>${euro(c.weekBudget)}</strong></div></div><div class="weekly-progress"><div class="${c.weekLeft<0?'over':''}" style="width:${ratio*100}%"></div></div><div class="separator"></div><div class="split-note"><span class="muted">Bu hafta kalan</span><div class="big ${c.weekLeft<0?'negative':''}">${euro(c.weekLeft)}</div></div><p class="captionline">${data.settings.weekMode==='auto'?'Otomatik hesap: (net gelir − düzenli giderler − birikim) × 12 ÷ 52.':'Bu limiti Ayarlar bölümünde sen belirledin.'} Haftalık değer, mevcut haftanın gerçek harcamalarıyla karşılaştırılır.</p><div class="buttonbar">${button('Harcama ekle','quickTransaction','secondary')} ${button('Haftalık limiti değiştir','settings','ghost')}</div></article></section><section class="twocol"><article class="panel simulator"><div class="panel-head"><div class="simulator-title"><div class="emoji">🛍️</div><div><h2>Alırsam / almazsam?</h2><p>Bir alışveriş yapmadan önce sonucu gör.</p></div></div><span class="pill">Karar simülatörü</span></div><div class="fields"><div class="field"><label for="whatname">Almak istediğin şey</label><input id="whatname" maxlength="120" placeholder="Örn. matematik kitabı" value="${esc(whatIfName)}" autocomplete="off" /></div><div class="field"><label for="whatamount">Fiyatı (€)</label><input id="whatamount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="25,00" value="${esc(whatIfAmount)}" /></div></div><div id="decision-preview">${decisionPreview(c)}</div><div class="buttonbar"><button class="btn secondary" data-action="addPlanned" id="planbtn">♡ Alışveriş planıma ekle</button><button class="btn" data-action="addBought" id="buybtn">✓ Satın aldım</button></div><p class="captionline">Burada hiçbir ödeme yapılmaz. “Planıma ekle” yalnızca hatırlatır; “Satın aldım” gerçekleşen harcamalara ekler.</p></article><article class="panel"><div class="panel-head"><div><h2>Son hareketler</h2><p>Bu ay kaydettiğin harcamalar ve planların.</p></div>${button('Tümünü gör','transactions','ghost sm')}</div>${transactionList(data.transactions.filter(x=>x.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5),true)}${data.transactions.some(x=>x.date.slice(0,7)===month)?`<div class="buttonbar">${button('+ Yeni harcama','quickTransaction','secondary')}</div>`:''}</article></section>${categoryChart(c)}`}
+function overview(c){const leftWarn=c.left<0; const allocation=Math.max(c.income,1);const total=c.fixed+c.subs+c.savings+c.spent;const slices=[['fix',c.fixed],['sub',c.subs],['save',c.savings],['var',c.spent]];let ratio=Math.min(1,c.weekBudget>0?c.weekPaid/c.weekBudget:c.weekPaid>0?1:0);const weeklyDates=()=>{const f=x=>new Date(x+'T12:00:00').toLocaleDateString(dateLocale(),{day:'numeric',month:'short'});return f(c.ws)+' – '+f(c.we)};return `${welcomeHeader('Param nereye gidiyor?','Aylık durumunu bir bakışta gör. Bir şey almadan önce bütçene etkisini deneyebilirsin.')}${helpNoIncome(c)}<section class="grid4">${stat('Aylık net gelir',c.income,'Ayarlar bölümünden değiştir')}${stat('Sabit gider + abonelik',c.fixed+c.subs,'Aylık ortalama tutar')}${stat('Bu ay kalan',c.left,'Harcamalar sonrası',true,leftWarn)}${stat('Haftalık bütçen',c.weekBudget,data.settings.weekMode==='auto'?'Otomatik · aylık serbest bütçeden':'Senin belirlediğin limit')}</section><section class="twocol"><article class="panel"><div class="panel-head"><div><h2>Aylık bütçe haritan</h2><p>Gelirini hangi kalemlere ayırdığını gör.</p></div><span class="pill">${esc(monthLabel(month))}</span></div><div class="track" aria-label="Bütçe dağılımı">${slices.map(([k,v])=>`<span class="${k}" style="width:${Math.max(0,Math.min(100,100*v/allocation))}%"></span>`).join('')}</div><div class="legend"><div class="leg"><div class="dot" style="background:#14b8a6"></div><div><div class="legtitle">Sabit giderler</div><strong>${euro(c.fixed)}</strong></div></div><div class="leg"><div class="dot" style="background:#72e6c5"></div><div><div class="legtitle">Abonelikler</div><strong>${euro(c.subs)}</strong></div></div><div class="leg"><div class="dot" style="background:#ffc857"></div><div><div class="legtitle">Birikime ayırdığın</div><strong>${euro(c.savings)}</strong></div></div><div class="leg"><div class="dot" style="background:#4dabf7"></div><div><div class="legtitle">Bu ay harcadığın</div><strong>${euro(c.spent)}</strong></div></div></div><div class="separator"></div><div class="info-row"><span>Serbest aylık bütçen (harcamalardan önce)</span><strong class="${c.flexible<0?'negative':''}">${euro(c.flexible)}</strong></div><div class="info-row"><span>Henüz satın alınmamış planlar</span><strong>${euro(c.planned)}</strong></div><div class="info-row"><span>Planlar da alınırsa tahmini kalan</span><strong class="${c.forecast<0?'negative':''}">${euro(c.forecast)}</strong></div><div style="margin-top:18px" class="callout ${c.flexible<0?'danger':c.left<0?'warn':''}">${c.income===0?'Aylık gelirini eklediğinde bütçe haritan gerçek durumu gösterecek.':c.flexible<0?'Düzenli giderler ve birikim hedefi, aylık gelirinden yüksek. Önce bu açığı inceleyelim.':c.left<0?'Bu ay serbest bütçeni aşmışsın. Yeni harcamalarda dikkatli olmak iyi olur.':'✨ Kalan tutar, sabit giderler ve birikim hedefi ayrıldıktan sonraki paran.'}</div></article><article class="panel"><div class="panel-head"><div><h2>Bu haftanın harcama hakkı</h2><p>${weeklyDates()} · Pazartesi–Pazar</p></div><span class="pill ${c.weekLeft<0?'danger':' '} ">${c.weekLeft<0?'Limit aşıldı':'Haftalık takip'}</span></div><div class="progress-label"><div><div class="muted small">Bu hafta harcadığın</div><strong>${euro(c.weekPaid)}</strong></div><div style="text-align:right"><div class="muted small">Haftalık limit</div><strong>${euro(c.weekBudget)}</strong></div></div><div class="weekly-progress"><div class="${c.weekLeft<0?'over':''}" style="width:${ratio*100}%"></div></div><div class="separator"></div><div class="split-note"><span class="muted">Bu hafta kalan</span><div class="big ${c.weekLeft<0?'negative':''}">${euro(c.weekLeft)}</div></div><p class="captionline">${data.settings.weekMode==='auto'?'Otomatik hesap: (net gelir − düzenli giderler − birikim) × 12 ÷ 52.':'Bu limiti Ayarlar bölümünde sen belirledin.'} Haftalık değer, mevcut haftanın gerçek harcamalarıyla karşılaştırılır.</p><div class="buttonbar">${button('Harcama ekle','quickTransaction','secondary')} ${button('Haftalık limiti değiştir','settings','ghost')}</div></article></section><section class="twocol"><article class="panel simulator"><div class="panel-head"><div class="simulator-title"><div class="emoji">🛍️</div><div><h2>Alırsam / almazsam?</h2><p>Bir alışveriş yapmadan önce sonucu gör.</p></div></div><span class="pill">Karar simülatörü</span></div><div class="fields"><div class="field"><label for="whatname">Almak istediğin şey</label><input id="whatname" maxlength="120" placeholder="Örn. matematik kitabı" value="${esc(whatIfName)}" autocomplete="off" /></div><div class="field"><label for="whatamount">Fiyatı (€)</label><input id="whatamount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="25,00" value="${esc(whatIfAmount)}" /></div></div><div id="decision-preview">${decisionPreview(c)}</div><div class="buttonbar"><button class="btn secondary" data-action="addPlanned" id="planbtn">♡ Alışveriş planıma ekle</button><button class="btn" data-action="addBought" id="buybtn">✓ Satın aldım</button></div><p class="captionline">Burada hiçbir ödeme yapılmaz. “Planıma ekle” yalnızca hatırlatır; “Satın aldım” gerçekleşen harcamalara ekler.</p></article><article class="panel"><div class="panel-head"><div><h2>Son hareketler</h2><p>Bu ay kaydettiğin harcamalar ve planların.</p></div>${button('Tümünü gör','transactions','ghost sm')}</div>${transactionList(data.transactions.filter(x=>x.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5),true)}${data.transactions.some(x=>x.date.slice(0,7)===month)?`<div class="buttonbar">${button('+ Yeni harcama','quickTransaction','secondary')}</div>`:''}</article></section>${categoryChart(c)}`}
 function decisionPreview(c){const cost=Math.max(0,Number(whatIfAmount)||0);const after=c.left-cost;const wf=c.weekLeft-cost;const withPlans=c.forecast-cost;const hasIncome=c.income>0;const msg=!hasIncome?'Önce aylık gelirini ve düzenli giderlerini ekle, böylece karşılaştırma anlamlı olur.':cost===0?'Fiyatı yazdığında farkı anında göreceksin.':after<0?'⚠️ Bu harcama aylık serbest bütçeni aşar.':wf<0?'⚠️ Aylık bütçeye sığsa bile bu haftanın limitini aşar.':'✓ Bu tutar mevcut aylık ve haftalık limitine sığıyor.';return `<div class="compare"><div class="option"><div class="label">ALMAZSAM · AY SONU</div><div class="amount ${c.left<0?'negative':''}">${euro(c.left)}</div><div class="desc">Bu ay kalan bütçe</div></div><div class="option choose"><div class="label">ALIRSAM · AY SONU</div><div class="amount ${after<0?'negative':''}">${euro(after)}</div><div class="desc">Bu ay ${euro(cost)} daha az</div></div></div><div class="info-row"><span>Alırsam bu haftadan kalan</span><strong class="${wf<0?'negative':''}">${euro(wf)}</strong></div><div class="info-row"><span>Diğer planlar da alınırsa</span><strong class="${withPlans<0?'negative':''}">${euro(withPlans)}</strong></div><div class="callout ${after<0?'danger':wf<0?'warn':''}" style="margin-top:14px">${msg}</div>`}
 function categoryChart(c){const tx=data.transactions.filter(x=>x.status==='paid'&&x.date.slice(0,7)===month);if(!tx.length)return '';const by={};tx.forEach(x=>by[x.category]=(by[x.category]||0)+x.amount);const sums=Object.entries(by).sort((a,b)=>b[1]-a[1]);return `<section class="panel chart-shell"><div class="panel-head"><div><h2>En çok nereye harcıyorum?</h2><p>Bu ay gerçekleşen harcamalarının kategori dağılımı.</p></div></div>${sums.map(([name,v])=>`<div class="barrow"><div class="name">${ICONS[name]||'✨'} ${esc(name)}</div><div class="barbg"><div style="width:${Math.min(100,(v/(c.spent||1))*100)}%"></div></div><div class="value">${money(v)}</div></div>`).join('')}</section>`}
-function transactionList(list,compact=false){if(!list.length)return `<div class="empty"><div class="emoji">🧾</div><strong>Henüz kayıt yok</strong><p>Harcama yaptığında veya bir alışverişi planladığında burada görünecek.</p></div>`;return `<div class="list">${list.map(t=>`<div class="list-row"><div class="item-main"><div class="item-icon">${ICONS[t.category]||'✨'}</div><div style="min-width:0"><div class="item-title" title="${esc(t.name)}">${esc(t.name)}</div><div class="item-sub">${new Date(t.date+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} · ${esc(t.category)} ${t.status==='planned'?'<span class="planned">Plan</span>':''}</div></div></div><div class="item-trail"><div class="item-price">${euro(t.amount)}</div>${compact?'':`<div class="actions"><button class="subtle-button" data-action="editTransaction" data-id="${esc(t.id)}" aria-label="Düzenle" title="Düzenle">✎</button><button class="subtle-button" data-action="deleteTransaction" data-id="${esc(t.id)}" aria-label="Sil" title="Sil">×</button></div>`}</div></div>`).join('')}</div>`}
+function transactionList(list,compact=false){if(!list.length)return `<div class="empty"><div class="emoji">🧾</div><strong>Henüz kayıt yok</strong><p>Harcama yaptığında veya bir alışverişi planladığında burada görünecek.</p></div>`;return `<div class="list">${list.map(t=>`<div class="list-row"><div class="item-main"><div class="item-icon">${ICONS[t.category]||'✨'}</div><div style="min-width:0"><div class="item-title" title="${esc(t.name)}">${esc(t.name)}</div><div class="item-sub">${new Date(t.date+'T12:00:00').toLocaleDateString(dateLocale(),{day:'numeric',month:'short'})} · ${esc(t.category)} ${t.status==='planned'?'<span class="planned">Plan</span>':''}</div></div></div><div class="item-trail"><div class="item-price">${euro(t.amount)}</div>${compact?'':`<div class="actions"><button class="subtle-button" data-action="editTransaction" data-id="${esc(t.id)}" aria-label="Düzenle" title="Düzenle">✎</button><button class="subtle-button" data-action="deleteTransaction" data-id="${esc(t.id)}" aria-label="Sil" title="Sil">×</button></div>`}</div></div>`).join('')}</div>`}
 function transactionsPage(c){const selected=data.transactions.filter(x=>x.date.slice(0,7)===month).filter(x=>txFilter==='all'||x.status===txFilter).sort((a,b)=>b.date.localeCompare(a.date));const e=txEdit?data.transactions.find(x=>x.id===txEdit):null;return `${welcomeHeader('Her harcamayı gör.','Küçük harcamalar da birikir. Gerçekleşenleri ve düşündüğün alışverişleri ayrı takip et.')}<section class="grid4">${stat('Bu ay harcanan',c.spent,'Sadece gerçekleşenler')}${stat('Planlanan alışverişler',c.planned,'Henüz harcanmadı')}${stat('Bu ay serbest bütçe',c.flexible,'Düzenli giderler sonrası')}${stat('Planlar dahil kalan',c.forecast,'Hepsi alınırsa',true,c.forecast<0)}</section><div class="content-layout"><article class="panel"><div class="panel-head"><div><h2>Harcama listesi</h2><p>${esc(monthLabel(month))} · ${selected.length} kayıt</p></div></div><div class="filter"><button data-filter="all" class="${txFilter==='all'?'active':''}">Tümü</button><button data-filter="paid" class="${txFilter==='paid'?'active':''}">Satın aldıklarım</button><button data-filter="planned" class="${txFilter==='planned'?'active':''}">Almayı düşündüklerim</button></div><div style="margin-top:15px">${transactionList(selected)}</div></article><aside class="panel form-panel" id="transaction-form-panel"><div class="panel-head"><div><h2>${e?'Harcamayı düzenle':'Yeni harcama ekle'}</h2><p>Ne zaman, ne için, ne kadar harcadın?</p></div></div><form id="transaction-form"><div class="fields"><div class="field wide"><label for="tx-name">Açıklama</label><input id="tx-name" name="name" required maxlength="120" value="${esc(e?.name||'')}" placeholder="Örn. market alışverişi" /></div><div class="field"><label for="tx-amount">Tutar (€)</label><input id="tx-amount" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${e?e.amount:''}" placeholder="24,90" /></div><div class="field"><label for="tx-date">Tarih</label><input id="tx-date" type="date" name="date" value="${esc(e?.date||today())}" required /></div><div class="field wide"><label for="tx-cat">Kategori</label><select id="tx-cat" name="category">${CATEGORIES.map(k=>`<option value="${esc(k)}" ${k===(e?.category||'Alışveriş')?'selected':''}>${ICONS[k]} ${esc(k)}</option>`).join('')}</select></div><div class="field wide"><label for="tx-status">Durum</label><select id="tx-status" name="status"><option value="paid" ${e?.status==='planned'?'':'selected'}>Satın aldım · harcamaya say</option><option value="planned" ${e?.status==='planned'?'selected':''}>Planlıyorum · henüz harcamadım</option></select></div><div class="field wide"><label for="tx-note">Not (isteğe bağlı)</label><textarea id="tx-note" name="note" maxlength="300" placeholder="Neden aldım? Gerçekten gerekli miydi?">${esc(e?.note||'')}</textarea></div></div><div class="buttonbar"><button class="btn" type="submit">${e?'Değişiklikleri kaydet':'+ Harcama ekle'}</button>${e?button('Vazgeç','cancelTx','ghost'):''}</div></form></aside></div>`}
 function recurringsPage(c){const list=[...data.recurrings].sort((a,b)=>Number(b.active)-Number(a.active)||a.kind.localeCompare(b.kind));const e=recurringEdit?data.recurrings.find(x=>x.id===recurringEdit):null;return `${welcomeHeader('Düzenli giderlerini tanı.','Kira, faturalar, telefon, üyelikler... Haftalık ve yıllık ödemeleri de aylık ortalamaya çeviriyoruz.',false)}<section class="grid4">${stat('Sabit giderler',c.fixed,'Aylık ortalama')}${stat('Abonelikler',c.subs,'Aylık ortalama')}${stat('Toplam düzenli',c.fixed+c.subs,'Aylık ayırman gereken')}${stat('Gelirden geriye',c.income-c.fixed-c.subs,'Birikim öncesi',true,c.income-c.fixed-c.subs<0)}</section><div class="content-layout"><article class="panel"><div class="panel-head"><div><h2>Düzenli ödemelerin</h2><p>Yıllık ve 3 aylık ödemeler bütçede aylık karşılığıyla hesaplanır.</p></div><span class="pill">${list.filter(x=>x.active).length} aktif</span></div>${list.length?`<div class="list">${list.map(x=>`<div class="list-row ${x.active?'':'inactive'}"><div class="item-main"><div class="item-icon">${x.kind==='subscription'?'🔄':'🏠'}</div><div style="min-width:0"><div class="item-title">${esc(x.name)}</div><div class="item-sub">${KINDS[x.kind]} · ${FREQUENCY[x.frequency]} · ${money(x.amount)} / ödeme</div></div></div><div class="item-trail"><div><div class="item-price">${euro(frequencyMonthly(x.amount,x.frequency))}</div><div class="item-sub" style="text-align:right">aylık ort.</div></div><div class="actions"><button class="subtle-button" data-action="toggleRecurring" data-id="${esc(x.id)}" title="Aktif / pasif">${x.active?'●':'○'}</button><button class="subtle-button" data-action="editRecurring" data-id="${esc(x.id)}" title="Düzenle">✎</button><button class="subtle-button" data-action="deleteRecurring" data-id="${esc(x.id)}" title="Sil">×</button></div></div></div>`).join('')}</div>`:`<div class="empty"><div class="emoji">🗓️</div><strong>Liste henüz boş</strong><p>İlk olarak kira, fatura veya aboneliklerini ekle. İhtiyaç duymadığın abonelikler daha kolay fark edilir.</p></div>`}<div class="compact-note" style="margin-top:15px">💡 Yıllık 120 € abonelik burada aylık 10 € olarak görünür. Ödeme tarihinde bankadan çıkan tutar farklı olabilir; bu bir bütçe ortalamasıdır.</div></article><aside class="panel form-panel" id="recurring-form-panel"><div class="panel-head"><div><h2>${e?'Düzenli ödemeyi düzenle':'Yeni düzenli ödeme'}</h2><p>Aylık ve yıllık ödemelerini ekle.</p></div></div><form id="recurring-form"><div class="fields"><div class="field wide"><label for="rec-name">Giderin adı</label><input id="rec-name" name="name" required maxlength="120" placeholder="Örn. Netflix, kira, internet" value="${esc(e?.name||'')}" /></div><div class="field"><label for="rec-amount">Ödeme tutarı (€)</label><input id="rec-amount" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="12,99" value="${e?e.amount:''}" /></div><div class="field"><label for="rec-frequency">Ödeme sıklığı</label><select id="rec-frequency" name="frequency">${Object.entries(FREQUENCY).map(([id,label])=>`<option value="${id}" ${id===(e?.frequency||'monthly')?'selected':''}>${label}</option>`).join('')}</select></div><div class="field wide"><label for="rec-kind">Türü</label><select id="rec-kind" name="kind"><option value="fixed" ${e?.kind==='subscription'?'':'selected'}>Sabit gider (kira, fatura vb.)</option><option value="subscription" ${e?.kind==='subscription'?'selected':''}>Abonelik (uygulama, platform vb.)</option></select></div></div><div class="buttonbar"><button class="btn" type="submit">${e?'Değişiklikleri kaydet':'+ Düzenli gider ekle'}</button>${e?button('Vazgeç','cancelRecurring','ghost'):''}</div></form></aside></div>`}
 function settingsPage(c){return `${welcomeHeader('Bütçenin kurallarını belirle.','Net gelirini, birikim hedefini ve haftalık harcama sınırını kendine göre ayarla.',false)}<div class="settings-layout"><div><article class="panel"><div class="panel-head"><div><h2>Aylık planım</h2><p>Her ay için kullandığın temel bütçe ayarları.</p></div></div><form id="settings-form"><div class="fields"><div class="field"><label for="income">Aylık eline geçen NET gelir (€)</label><input type="number" id="income" name="income" min="0" step="0.01" inputmode="decimal" required value="${data.settings.income}" /></div><div class="field"><label for="savings">Her ay birikime ayıracağın (€)</label><input type="number" id="savings" name="savings" min="0" step="0.01" inputmode="decimal" required value="${data.settings.savings}" /></div></div><p class="captionline">Gelir: kişisel hesabına ayırdığın aylık kullanılabilir net tutar. Aynı gideri hem bireysel hem ortak bütçede iki kez eklememeye dikkat et.</p><div class="separator"></div><h3>Haftalık harcama limiti</h3><p class="small">İstersen uygulama senin için hesaplasın, istersen kendi sınırını koy.</p><div class="choice-row"><label class="choice"><input type="radio" name="weekMode" value="auto" ${data.settings.weekMode==='auto'?'checked':''} /> Otomatik hesapla</label><label class="choice"><input type="radio" name="weekMode" value="manual" ${data.settings.weekMode==='manual'?'checked':''} /> Ben belirleyeceğim</label></div><div class="field" id="manual-group" style="max-width:300px;${data.settings.weekMode!=='manual'?'display:none':''}"><label for="manualWeek">Haftalık limit (€)</label><input type="number" min="0" step="0.01" inputmode="decimal" name="manualWeek" id="manualWeek" value="${data.settings.manualWeek}" /></div><div class="callout" style="margin-top:16px">Otomatik hesap: (Aylık net gelir − düzenli giderler − birikim hedefi) × 12 ÷ 52. Böylece ayı sabit 4 hafta kabul etmeyiz.</div><div class="buttonbar"><button type="submit" class="btn">Ayarları kaydet</button></div></form></article><article class="panel" style="margin-top:17px"><div class="panel-head"><div><h2>Verilerim</h2><p>Kayıtlarını dışa aktarabilir, başka tarayıcıya taşıyabilirsin.</p></div></div><div class="buttonbar">${button('⬇ JSON yedeğini indir','export','secondary')} <label class="btn ghost" for="import-file" tabindex="0">⬆ Yedekten geri yükle</label><input id="import-file" type="file" accept=".json,application/json" class="hide" /></div><div class="separator"></div><h3>Verileri sıfırla</h3><p class="small">Tüm gelir, gider ve harcama kayıtlarını bu tarayıcıdan siler.</p>${button('Tüm kayıtları sil','reset','danger')}</article></div><aside><article class="panel"><div class="panel-head"><div><h2>Planın özeti</h2><p>Girdiğin rakamlara göre aylık görünüm.</p></div></div><div class="info-row"><span>Net gelir</span><strong>${euro(c.income)}</strong></div><div class="info-row"><span>Sabit giderler</span><strong>− ${euro(c.fixed)}</strong></div><div class="info-row"><span>Abonelikler</span><strong>− ${euro(c.subs)}</strong></div><div class="info-row"><span>Birikim hedefi</span><strong>− ${euro(c.savings)}</strong></div><div class="separator"></div><div class="split-note"><strong>Serbest aylık bütçe</strong><span class="big ${c.flexible<0?'negative':''}">${euro(c.flexible)}</span></div><div class="info-row"><span>Haftalık hedef</span><strong>${euro(c.weekBudget)}</strong></div><p class="captionline">Bu değerler banka bakiyen değildir; planlama amaçlıdır.</p></article><article class="panel" style="margin-top:17px"><h2>💛 Küçük ama işe yarayan kurallar</h2><p class="small">Bu uygulama alışverişi yasaklamaz, seçenekleri görünür kılar.</p><div class="separator"></div><div class="small"><strong>1. Önce kendine pay ayır.</strong><p>Birikim hedefini gelirden baştan düş.</p><strong>2. Yıllık abonelikleri unutma.</strong><p>Yıllık tutarı 12'ye bölüp aylık bütçene kat.</p><strong>3. Bir ürünü önce simüle et.</strong><p>Özellikle anlık isteklerde bir gece beklemek işe yarayabilir.</p><strong>4. Her hafta kontrol et.</strong><p>Kalan limiti ve kategorileri gözden geçir.</p></div></article></aside></div>`}
 function render(){const c=dataCalc();const el=document.getElementById('app');el.innerHTML=`<div class="shell">${nav()}<main>${view==='overview'?overview(c):view==='transactions'?transactionsPage(c):view==='recurrings'?recurringsPage(c):settingsPage(c)}</main><footer class="foot"><span>© Bütçe Pusulam · Kişisel kullanım için tasarlandı.</span><span>🔒 Kayıtlar bu tarayıcının yerel depolamasında tutulur. Hesap veya banka bağlantısı yoktur.</span></footer></div>`}
 function go(v){view=v;render();window.scrollTo({top:0,behavior:'smooth'})}
-function addDecision(status){const amount=Number(whatIfAmount);if(!Number.isFinite(amount)||amount<=0){notify('Önce geçerli bir fiyat gir.');document.getElementById('whatamount')?.focus();return}const name=whatIfName.trim()||'Yeni alışveriş';data.transactions.push({id:uid(),name:name.slice(0,120),amount,category:'Alışveriş',status,date:today(),note:''});save();whatIfAmount='';whatIfName='';month=currentMonth();render();notify(status==='paid'?'Satın alım harcamalarına eklendi.':'Alışveriş planına eklendi.')} 
+function addDecision(status){const amount=Number(whatIfAmount);if(!Number.isFinite(amount)||amount<=0){notify('Önce geçerli bir fiyat gir.');document.getElementById('whatamount')?.focus();return}const name=whatIfName.trim()||translate('Yeni alışveriş');data.transactions.push({id:uid(),name:name.slice(0,120),amount,category:'Alışveriş',status,date:today(),note:''});save();whatIfAmount='';whatIfName='';month=currentMonth();render();notify(status==='paid'?'Satın alım harcamalarına eklendi.':'Alışveriş planına eklendi.')} 
 function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
-function example(){if((data.recurrings.length||data.transactions.length||data.settings.income>0)&&!confirm('Mevcut verilerin yerine ÖRNEK veriler yüklensin mi? Önce dilersen yedek indir.'))return;data={version:1,settings:{income:2450,savings:250,weekMode:'auto',manualWeek:0},recurrings:[{id:uid(),name:'Kira ve aidat',amount:850,frequency:'monthly',kind:'fixed',active:true},{id:uid(),name:'Telefon',amount:18,frequency:'monthly',kind:'fixed',active:true},{id:uid(),name:'Ulaşım',amount:63,frequency:'monthly',kind:'fixed',active:true},{id:uid(),name:'Dijital platform',amount:12.99,frequency:'monthly',kind:'subscription',active:true},{id:uid(),name:'Yıllık uygulama üyeliği',amount:60,frequency:'yearly',kind:'subscription',active:true}],transactions:[{id:uid(),name:'Market',amount:42.80,category:'Market',date:today(),status:'paid',note:''},{id:uid(),name:'Kitap',amount:24.50,category:'Eğitim',date:today(),status:'planned',note:'Örnek alışveriş planı'}]};month=currentMonth();save();render();notify('Örnek rakamlar yüklendi. Bunlar gerçek verilerin değil!')}
+function example(){if((data.recurrings.length||data.transactions.length||data.settings.income>0)&&!confirm(translate('Mevcut verilerin yerine ÖRNEK veriler yüklensin mi? Önce dilersen yedek indir.')))return;data={version:1,settings:{income:2450,savings:250,weekMode:'auto',manualWeek:0},recurrings:[{id:uid(),name:translate('Kira ve aidat'),amount:850,frequency:'monthly',kind:'fixed',active:true},{id:uid(),name:translate('Telefon'),amount:18,frequency:'monthly',kind:'fixed',active:true},{id:uid(),name:translate('Ulaşım'),amount:63,frequency:'monthly',kind:'fixed',active:true},{id:uid(),name:translate('Dijital platform'),amount:12.99,frequency:'monthly',kind:'subscription',active:true},{id:uid(),name:translate('Yıllık uygulama üyeliği'),amount:60,frequency:'yearly',kind:'subscription',active:true}],transactions:[{id:uid(),name:translate('Market'),amount:42.80,category:'Market',date:today(),status:'paid',note:''},{id:uid(),name:translate('Kitap'),amount:24.50,category:'Eğitim',date:today(),status:'planned',note:translate('Örnek alışveriş planı')}]};month=currentMonth();save();render();notify('Örnek rakamlar yüklendi. Bunlar gerçek verilerin değil!')}
 function validateMoney(raw){if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0)return null;return Number(raw)}
-document.addEventListener('click',e=>{const navBtn=e.target.closest('[data-view]');if(navBtn){go(navBtn.dataset.view);return}const f=e.target.closest('[data-filter]');if(f){txFilter=f.dataset.filter;render();return}const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;const id=b.dataset.id;if(action==='prevMonth')return shiftMonth(-1);if(action==='nextMonth')return shiftMonth(1);if(['overview','transactions','recurrings','settings'].includes(action))return go(action);if(action==='quickTransaction'){txEdit=null;go('transactions');document.getElementById('tx-name')?.focus();return}if(action==='addPlanned')return addDecision('planned');if(action==='addBought')return addDecision('paid');if(action==='example')return example();if(action==='editTransaction'){txEdit=id;go('transactions');document.getElementById('transaction-form-panel')?.scrollIntoView({block:'start',behavior:'smooth'});return}if(action==='deleteTransaction'){if(confirm('Bu harcama silinsin mi?')){data.transactions=data.transactions.filter(x=>x.id!==id);if(txEdit===id)txEdit=null;save();render();notify('Harcama silindi.')}return}if(action==='cancelTx'){txEdit=null;render();return}if(action==='toggleRecurring'){const x=data.recurrings.find(x=>x.id===id);if(x){x.active=!x.active;save();render();notify(x.active?'Gider tekrar aktif.':'Gider duraklatıldı.')}return}if(action==='editRecurring'){recurringEdit=id;render();document.getElementById('recurring-form-panel')?.scrollIntoView({block:'start',behavior:'smooth'});return}if(action==='deleteRecurring'){if(confirm('Bu düzenli gider silinsin mi?')){data.recurrings=data.recurrings.filter(x=>x.id!==id);if(recurringEdit===id)recurringEdit=null;save();render();notify('Düzenli gider silindi.')}return}if(action==='cancelRecurring'){recurringEdit=null;render();return}if(action==='export'){download('butce-pusulam-yedek-'+today()+'.json',JSON.stringify({...data,exportedAt:new Date().toISOString()},null,2),'application/json');notify('Yedek indirildi.');return}if(action==='reset'){if(confirm('DİKKAT: Kaydedilmiş tüm gelir, gider ve alışverişler silinsin mi? Bu işlem geri alınamaz.')){data=initial();txEdit=null;recurringEdit=null;month=currentMonth();save();go('overview');notify('Veriler sıfırlandı.')}return}});
+document.addEventListener('click',e=>{const navBtn=e.target.closest('[data-view]');if(navBtn){go(navBtn.dataset.view);return}const f=e.target.closest('[data-filter]');if(f){txFilter=f.dataset.filter;render();return}const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;const id=b.dataset.id;if(action==='prevMonth')return shiftMonth(-1);if(action==='nextMonth')return shiftMonth(1);if(['overview','transactions','recurrings','settings'].includes(action))return go(action);if(action==='quickTransaction'){txEdit=null;go('transactions');document.getElementById('tx-name')?.focus();return}if(action==='addPlanned')return addDecision('planned');if(action==='addBought')return addDecision('paid');if(action==='example')return example();if(action==='editTransaction'){txEdit=id;go('transactions');document.getElementById('transaction-form-panel')?.scrollIntoView({block:'start',behavior:'smooth'});return}if(action==='deleteTransaction'){if(confirm(translate('Bu harcama silinsin mi?'))){data.transactions=data.transactions.filter(x=>x.id!==id);if(txEdit===id)txEdit=null;save();render();notify('Harcama silindi.')}return}if(action==='cancelTx'){txEdit=null;render();return}if(action==='toggleRecurring'){const x=data.recurrings.find(x=>x.id===id);if(x){x.active=!x.active;save();render();notify(x.active?'Gider tekrar aktif.':'Gider duraklatıldı.')}return}if(action==='editRecurring'){recurringEdit=id;render();document.getElementById('recurring-form-panel')?.scrollIntoView({block:'start',behavior:'smooth'});return}if(action==='deleteRecurring'){if(confirm(translate('Bu düzenli gider silinsin mi?'))){data.recurrings=data.recurrings.filter(x=>x.id!==id);if(recurringEdit===id)recurringEdit=null;save();render();notify('Düzenli gider silindi.')}return}if(action==='cancelRecurring'){recurringEdit=null;render();return}if(action==='export'){download('butce-pusulam-yedek-'+today()+'.json',JSON.stringify({...data,exportedAt:new Date().toISOString()},null,2),'application/json');notify('Yedek indirildi.');return}if(action==='reset'){if(confirm(translate('DİKKAT: Kaydedilmiş tüm gelir, gider ve alışverişler silinsin mi? Bu işlem geri alınamaz.'))){data=initial();txEdit=null;recurringEdit=null;month=currentMonth();save();go('overview');notify('Veriler sıfırlandı.')}return}});
 document.addEventListener('input',e=>{if(e.target.id==='whatname'){whatIfName=e.target.value;return}if(e.target.id==='whatamount'){whatIfAmount=e.target.value;const el=document.getElementById('decision-preview');if(el)el.innerHTML=decisionPreview(dataCalc());return}});
-document.addEventListener('change',async e=>{if(e.target.name==='weekMode'){document.getElementById('manual-group').style.display=e.target.value==='manual'?'':'none'}if(e.target.id==='import-file'){const file=e.target.files?.[0];if(!file)return;try{if(file.size>1500000)throw new Error('Dosya çok büyük.');const content=await file.text();const imported=normalize(JSON.parse(content));if(!confirm('Yedekteki kayıtlar mevcut kayıtlarının yerine yüklensin mi?'))return;data=imported;month=currentMonth();txEdit=null;recurringEdit=null;save();go('overview');notify('Yedek başarıyla içe aktarıldı.')}catch(err){alert('Yedek okunamadı: '+err.message)}e.target.value=''}});
+document.addEventListener('change',async e=>{if(e.target.name==='weekMode'){document.getElementById('manual-group').style.display=e.target.value==='manual'?'':'none'}if(e.target.id==='import-file'){const file=e.target.files?.[0];if(!file)return;try{if(file.size>1500000)throw new Error('Dosya çok büyük.');const content=await file.text();const imported=normalize(JSON.parse(content));if(!confirm(translate('Yedekteki kayıtlar mevcut kayıtlarının yerine yüklensin mi?')))return;data=imported;month=currentMonth();txEdit=null;recurringEdit=null;save();go('overview');notify('Yedek başarıyla içe aktarıldı.')}catch(err){alert(translate('Yedek okunamadı:')+' '+translate(err.message))}e.target.value=''}});
 document.addEventListener('submit',e=>{if(!['transaction-form','recurring-form','settings-form'].includes(e.target.id))return;e.preventDefault();const form=e.target;const f=new FormData(form);if(form.id==='transaction-form'){const amount=validateMoney(f.get('amount'));const name=String(f.get('name')||'').trim();const date=String(f.get('date')||'');if(!name||!amount||!/^\d{4}-\d{2}-\d{2}$/.test(date)){notify('Açıklama, fiyat ve tarih gerekli.');return}const t={id:txEdit||uid(),name:name.slice(0,120),amount,category:CATEGORIES.includes(f.get('category'))?f.get('category'):'Diğer',date,status:f.get('status')==='planned'?'planned':'paid',note:String(f.get('note')||'').slice(0,300)};if(txEdit){const idx=data.transactions.findIndex(x=>x.id===txEdit);if(idx!==-1)data.transactions[idx]=t}else data.transactions.push(t);txEdit=null;month=date.slice(0,7);save();render();notify('Harcama kaydedildi.');return}if(form.id==='recurring-form'){const amount=validateMoney(f.get('amount'));const name=String(f.get('name')||'').trim();if(!name||!amount){notify('Gider adı ve pozitif tutar gerekli.');return}const old=data.recurrings.find(x=>x.id===recurringEdit);const r={id:recurringEdit||uid(),name:name.slice(0,120),amount,frequency:FREQUENCY[f.get('frequency')]?f.get('frequency'):'monthly',kind:KINDS[f.get('kind')]?f.get('kind'):'fixed',active:old?.active??true};if(recurringEdit){const idx=data.recurrings.findIndex(x=>x.id===recurringEdit);if(idx!==-1)data.recurrings[idx]=r}else data.recurrings.push(r);recurringEdit=null;save();render();notify('Düzenli ödeme kaydedildi.');return}if(form.id==='settings-form'){const income=validateMoney(f.get('income')),savings=validateMoney(f.get('savings')),manualWeek=validateMoney(f.get('manualWeek'));if(income===null||savings===null){notify('Gelir ve birikim için geçerli tutarlar yaz.');return}if(f.get('weekMode')==='manual'&&manualWeek===null){notify('Haftalık limit gerekli.');return}data.settings={income,savings,weekMode:f.get('weekMode')==='manual'?'manual':'auto',manualWeek:manualWeek||0};save();render();notify('Bütçe ayarların kaydedildi.')}});
+initLanguage();
 render();
+// Dates are formatted while rendering, so a new language needs a new render.
+document.querySelector('.lang-switch').addEventListener('click',render);
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 })();
 </script>
